@@ -124,7 +124,7 @@
     .tile.app-tile .app-art {filter:none}
     .tile.app-tile:hover {filter:brightness(1.07)}
   </style>
-</head>
+<style>@media(min-width:761px){.tiles{grid-template-columns:repeat(6,minmax(0,1fr))}.tile.app-tile{padding:10px}.tile.app-tile .app-name{font-size:clamp(14px,1.5vw,23px)}}</style></head>
 <body>
   <main class="shell">
     <header class="top">
@@ -176,7 +176,7 @@
         <svg class="app-art" viewBox="0 0 96 96" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#101010" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><circle cx="48" cy="55" r="29"/><path d="M48 55V36M48 55l14 9M37 12h22M48 12v13M72 28l8-8"/></svg>
         <strong class="app-name">Timer</strong>
       </a>
-    </nav>
+    <a class="tile app-tile" style="background:#ffc99e;color:#101010" href="grocery.html"><svg class="app-art" viewBox="0 0 96 96" fill="none" stroke="#101010" stroke-width="6"><path d="M8 15h12l12 49h45l10-36H24"/><circle cx="39" cy="79" r="6"/><circle cx="72" cy="79" r="6"/></svg><strong class="app-name">Grocery List</strong></a><a class="tile app-tile" style="background:#b9d9ef;color:#101010" href="weather.html"><svg class="app-art" viewBox="0 0 96 96" fill="none" stroke="#101010" stroke-width="6"><circle cx="35" cy="31" r="17"/><path d="M35 3v8M7 31h8M15 11l6 6M55 11l-6 6M25 78a16 16 0 0 1-2-32 24 24 0 0 1 45-4 18 18 0 0 1 4 36Z"/></svg><strong class="app-name">Weather</strong></a></nav>
 
     <footer class="footer">
       <p>Slideshow is paused while you’re here.</p>
