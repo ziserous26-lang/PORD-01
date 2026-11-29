@@ -124,7 +124,7 @@
     .tile.app-tile .app-art {filter:none}
     .tile.app-tile:hover {filter:brightness(1.07)}
   </style>
-<style>@media(min-width:761px){.tiles{grid-template-columns:repeat(6,minmax(0,1fr))}.tile.app-tile{padding:10px}.tile.app-tile .app-name{font-size:clamp(14px,1.5vw,23px)}}</style></head>
+<style>@media(min-width:761px){.tiles{grid-template-columns:repeat(6,minmax(0,1fr))}.tile.app-tile{padding:10px}.tile.app-tile .app-name{font-size:clamp(14px,1.5vw,23px)}}</style><style>#weatherPreview{position:relative;background:#142b40;border-color:#527b9d;padding:12px 16px;display:flex;flex-direction:column;gap:5px;overflow:hidden}#weatherBody{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;width:100%}#weatherDots{font-size:12px;letter-spacing:5px;text-align:center;color:#b9d9ef}#weatherBody .solar-times{display:flex;flex-direction:column;gap:10px;font-size:13px}#weatherBody .solar-times b{display:block}#weatherBody .solar-summary{display:none}#weatherBody svg{height:100%;max-width:65%;flex:1;min-width:0}#weatherBody .weekmini{display:flex;width:100%;justify-content:space-around;gap:3px;text-align:center}#weatherBody .weekmini div{flex:1;min-width:0;background:#ffffff12;border-radius:8px;padding:9px 2px;font-size:clamp(10px,1.2vw,16px)}#weatherBody .weekmini strong{display:block;font-size:clamp(14px,2vw,25px)}#weatherBody .radarmini{position:absolute;inset:0;overflow:hidden;border-radius:8px}#weatherBody .radarmini img{position:absolute;width:256px;height:256px;max-width:none}#weatherBody .radarmini small{position:absolute;bottom:0;right:0;background:#000b;padding:3px;font-size:9px}#weatherBody .rainmini{text-align:center}#weatherBody .rainmini strong{font-size:clamp(38px,6vw,85px);display:block}</style></head>
 <body>
   <main class="shell">
     <header class="top">
@@ -138,14 +138,8 @@
 
     <h1 class="page-title">Main dashboard</h1>
 
-    <section class="features" aria-label="Rotating project and calendar highlights">
-      <a class="feature project" id="projectPreview" href="projects.html" aria-label="Open projects">
-        <div class="eyebrow" id="projectStatus">ACTIVE PROJECT</div>
-        <h2 id="projectName">Your projects</h2>
-        <p id="projectNext">See your project progress and next steps.</p>
-        <div class="progress-row"><div class="track" role="progressbar" aria-label="Project completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="projectTrack"><div class="fill" id="projectFill"></div></div><strong class="percent" id="projectPercent">0%</strong></div>
-        <div class="detail" id="projectDetail">Open your projects to get started</div>
-      </a>
+    <section class="features" aria-label="Rotating weather and calendar highlights">
+      <a class="feature project" id="weatherPreview" href="weather.html" aria-label="Open weather"><div class="eyebrow" id="weatherTitle">MARYSVILLE · WEATHER</div><div id="weatherBody">Loading weather…</div><div id="weatherDots" aria-hidden="true"></div></a>
       <a class="feature event" id="eventPreview" href="calendar.html" aria-label="Open calendar">
         <div class="eyebrow" id="eventStatus">UPCOMING</div>
         <h2 id="eventName">Your calendar</h2>
@@ -176,7 +170,7 @@
         <svg class="app-art" viewBox="0 0 96 96" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#101010" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><circle cx="48" cy="55" r="29"/><path d="M48 55V36M48 55l14 9M37 12h22M48 12v13M72 28l8-8"/></svg>
         <strong class="app-name">Timer</strong>
       </a>
-    <a class="tile app-tile" style="background:#ffc99e;color:#101010" href="grocery.html"><svg class="app-art" viewBox="0 0 96 96" fill="none" stroke="#101010" stroke-width="6"><path d="M8 15h12l12 49h45l10-36H24"/><circle cx="39" cy="79" r="6"/><circle cx="72" cy="79" r="6"/></svg><strong class="app-name">Grocery List</strong></a><a class="tile app-tile" style="background:#b9d9ef;color:#101010" href="weather.html"><svg class="app-art" viewBox="0 0 96 96" fill="none" stroke="#101010" stroke-width="6"><circle cx="35" cy="31" r="17"/><path d="M35 3v8M7 31h8M15 11l6 6M55 11l-6 6M25 78a16 16 0 0 1-2-32 24 24 0 0 1 45-4 18 18 0 0 1 4 36Z"/></svg><strong class="app-name">Weather</strong></a></nav>
+    <a class="tile app-tile" style="background:#ffc99e;color:#101010" href="grocery.html"><svg class="app-art" viewBox="0 0 96 96" fill="none" stroke="#101010" stroke-width="6"><path d="M8 15h12l12 49h45l10-36H24"/><circle cx="39" cy="79" r="6"/><circle cx="72" cy="79" r="6"/></svg><strong class="app-name">Grocery List</strong></a><a class="tile app-tile" style="background:#b9d9ef;color:#101010" href="wheel.html"><svg class="app-art" viewBox="0 0 96 96" fill="none" stroke="#101010" stroke-width="5"><circle cx="48" cy="51" r="36"/><path d="M48 51V15M48 51L79 69M48 51L17 69M41 4H55L48 17Z"/><circle cx="48" cy="51" r="5"/></svg><strong class="app-name">Wheel</strong></a></nav>
 
     <footer class="footer">
       <p>Slideshow is paused while you’re here.</p>
@@ -216,22 +210,7 @@
       $('today').textContent = now.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
     }
     let projects=[], events=[], projectIndex=0, eventIndex=0;
-    function renderProject() {
-      if(!projects.length) return;
-      const p=projects[projectIndex%projects.length];
-      const title=String(getFirst(p,['name','title','project_name'])||'Untitled project');
-      const status=String(getFirst(p,['status'])||'active').replace(/[_-]/g,' ');
-      const total=Number(p._total||0), done=Number(p._done||0);
-      const stored=Number(getFirst(p,['progress','completion_percentage','percent_complete']));
-      const percent=Math.max(0,Math.min(100,total?Math.round(done/total*100):Number.isFinite(stored)?stored:0));
-      $('projectName').textContent=title;
-      $('projectStatus').textContent='ACTIVE PROJECT'+(status.toLowerCase()!=='active'?' · '+status.toUpperCase():'');
-      $('projectNext').textContent=p._next?'Next: '+p._next:String(getFirst(p,['description'])||'Track your progress and next steps');
-      $('projectFill').style.width=percent+'%';$('projectPercent').textContent=percent+'%';$('projectTrack').setAttribute('aria-valuenow',percent);
-      const due=displayDate(getFirst(p,['due_date','end_date','deadline']));
-      $('projectDetail').textContent=(total?done+' of '+total+' tasks':'Project progress')+(due?' · Due '+due:'');
-      $('projectPreview').href='project-details.html?id='+encodeURIComponent(p.id);
-    }
+
     function renderEvent() {
       if(!events.length)return;
       const e=events[eventIndex%events.length];
@@ -266,25 +245,13 @@
         if(authError)throw authError;
         if(!session){window.location.replace('index.html');return;}
         const userId=session.user.id;
-        const [projectResult,taskResult,eventResult,birthdayResult]=await Promise.all([
-          client.from('projects').select('*').eq('user_id',userId),
-          client.from('tasks').select('*').eq('user_id',userId),
+        const [eventResult,birthdayResult]=await Promise.all([
           client.from('events').select('*').eq('user_id',userId),
           client.from('birthdays').select('*').eq('user_id',userId)
         ]);
-        const errors=[projectResult,taskResult,eventResult,birthdayResult].filter(x=>x.error).map(x=>x.error.message);
+        const errors=[eventResult,birthdayResult].filter(x=>x.error).map(x=>x.error.message);
         if(errors.length)console.warn('Dashboard data:',errors.join('; '));
-        const tasks=taskResult.data||[];
-        projects=(projectResult.data||[]).filter(p=>!['archived','deleted','completed'].includes(String(p.status||'').toLowerCase()));
-        projects.forEach(p=>{
-          const linked=tasks.filter(t=>String(t.project_id)===String(p.id));
-          p._total=linked.length;
-          p._done=linked.filter(t=>t.completed===true||t.is_completed===true||['done','completed'].includes(String(t.status||'').toLowerCase())).length;
-          const next=linked.find(t=>!(t.completed===true||t.is_completed===true||['done','completed'].includes(String(t.status||'').toLowerCase())));
-          p._next=next?getFirst(next,['title','name','task_name']):null;
-        });
-        projects.sort((a,b)=>String(getFirst(a,['due_date','end_date'])||'9999').localeCompare(String(getFirst(b,['due_date','end_date'])||'9999')));
-        if(projects.length)renderProject();
+
         events=[];
         (eventResult.data||[]).forEach(e=>addEvent(e,'event'));
         (birthdayResult.data||[]).forEach(b=>addEvent(b,'birthday'));
@@ -295,9 +262,16 @@
     }
     setHeader();
     loadDashboard();
-    setInterval(()=>{setHeader();if(projects.length>1){projectIndex++;renderProject();}if(events.length>1){eventIndex++;renderEvent();}},8000);
+    setInterval(()=>{setHeader();if(events.length>1){eventIndex++;renderEvent();}},8000);
     setInterval(loadDashboard,60000);
     document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadDashboard();});
   </script>
-</body>
+<script>const PORD_HOME={name:'Marysville, OH',lat:40.2364,lon:-83.3671};function pordCondition(c){return c===0?'Clear':c<=2?'Partly cloudy':c===3?'Cloudy':c<=48?'Fog':c>=71&&c<=77||c===85||c===86?'Snow':c>=95?'Thunderstorm':'Rain'}function pordIcon(c){return {'Clear':'☀','Partly cloudy':'⛅','Cloudy':'☁','Fog':'🌫','Snow':'❄','Thunderstorm':'⛈','Rain':'🌧'}[pordCondition(c)]}async function pordWeather(loc=PORD_HOME){const u='https://api.open-meteo.com/v1/forecast?latitude='+loc.lat+'&longitude='+loc.lon+'&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,is_day,precipitation&hourly=temperature_2m,precipitation_probability,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto&forecast_days=7';const r=await fetch(u);if(!r.ok)throw Error('Weather service unavailable');return r.json()}function time(t){return new Date(t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}function solarClock(w){if(!w)return;const parts=new Intl.DateTimeFormat('en-GB',{timeZone:w.timezone,hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(new Date());const val=t=>Number(parts.find(p=>p.type===t).value);const now=(val('hour')%24)*60+val('minute')+val('second')/60;const mins=t=>{const p=t.split('T')[1].split(':');return +p[0]*60 + +p[1]};if(!w.daily.sunrise[0]||!w.daily.sunset[0]){$('weatherBody').textContent='Sunrise or sunset unavailable';return}const rise=mins(w.daily.sunrise[0]),set=mins(w.daily.sunset[0]),day=now>=rise&&now<set;const pt=(m,r)=>{const a=(m/1440)*2*Math.PI-Math.PI*1.5;return [150+r*Math.sin(a),150-r*Math.cos(a)]}; // noon at top, 18 right, midnight bottom
+const pos=(m,r)=>{const a=(m-720)/1440*2*Math.PI;return [150+r*Math.sin(a),150-r*Math.cos(a)]};const arc=(a,b,r)=>{const p=pos(a,r),q=pos(b,r);return `M${p.join(',')} A${r},${r} 0 ${b-a>720?1:0} 1 ${q.join(',')}`};const sector=(a,b)=>arc(a,b,139)+' L150,150 Z';const sun=pos(now,103),sr=pos(rise,103),ss=pos(set,103);const duration=set-rise;const fmt=n=>Math.floor(n/60)+'h '+Math.floor(n%60)+'m';const clock=new Intl.DateTimeFormat('en-US',{timeZone:w.timezone,hour:'numeric',minute:'2-digit'}).format(new Date());const until=day?set-now:now<rise?rise-now:1440-now+rise;const hand=(m,r)=>{const a=m/60*2*Math.PI;return [150+r*Math.sin(a),150-r*Math.cos(a)]};const hh=hand((val('hour')%12)*5+val('minute')/12,36),mm=hand(val('minute'),55);let ticks='',nums='';for(let i=0;i<144;i++){const p=pos(i*10,136),q=pos(i*10,i%6===0?125:131);ticks+=`<path d="M${p.join(',')}L${q.join(',')}" stroke="#9ac7ff" opacity="${i%6===0?.85:.4}" stroke-width="${i%6===0?2:1}"/>`}for(let h=0;h<24;h+=2){const p=pos(h*60,116);nums+=`<text x="${p[0]}" y="${p[1]+4}" text-anchor="middle" fill="#a7cfff" font-size="12">${String(h||24).padStart(2,'0')}</text>`}const inner=Array.from({length:12},(_,i)=>{const p=hand(i*5,61),q=hand(i*5,54);return `<path d="M${p.join(',')}L${q.join(',')}" stroke="#e9f5ff" stroke-width="3" stroke-linecap="round"/>`}).join('');$('weatherBody').innerHTML=`<svg viewBox="0 0 300 335" role="img" aria-label="24 hour daylight clock"><defs><linearGradient id="sky" x1="0%" y1="0%" x2="0%" y2="100%"><stop stop-color="#2079b9"/><stop offset=".55" stop-color="#58c7ef"/><stop offset="1" stop-color="#e9bd8b"/></linearGradient><radialGradient id="dark"><stop stop-color="#173d70"/><stop offset="1" stop-color="#0b1538"/></radialGradient><radialGradient id="inner"><stop stop-color="#488bb5" stop-opacity=".8"/><stop offset="1" stop-color="#b9d9f5" stop-opacity=".28"/></radialGradient></defs><circle cx="150" cy="150" r="139" fill="url(#dark)"/><path d="${sector(rise,set)}" fill="url(#sky)"/><circle cx="150" cy="150" r="103" fill="none" stroke="#c5d9ed" opacity=".55" stroke-width="2"/>${ticks}${nums}<path d="M150,150 L${sun.join(',')}" stroke="#e8f3ff" opacity=".65"/><circle cx="${sr[0]}" cy="${sr[1]}" r="5" fill="#ffce80"/><circle cx="${ss[0]}" cy="${ss[1]}" r="5" fill="#ffce80"/><circle cx="${sun[0]}" cy="${sun[1]}" r="11" fill="${day?'#fff5b5':'#dce9ff'}" stroke="white" stroke-width="2"/><circle cx="150" cy="150" r="67" fill="url(#inner)"/>${inner}<path d="M${hh.join(',')} L150,150 L${mm.join(',')}" stroke="white" stroke-width="5" stroke-linecap="round" fill="none"/><circle cx="150" cy="150" r="4" fill="white"/><text x="150" y="192" text-anchor="middle" fill="#fff09c" font-size="12">${fmt(until)} to ${day?'sunset':'sunrise'}</text><text x="150" y="315" text-anchor="middle" fill="white" font-size="17">NOW ${clock} · ${day?'DAY':'NIGHT'}</text></svg><div class="solar-times"><div>Sunrise<b>${time(w.daily.sunrise[0])}</b></div><div style="text-align:right">Sunset<b>${time(w.daily.sunset[0])}</b></div></div><div class="solar-summary"><strong>${fmt(duration)} daylight</strong><br><small>${fmt(1440-duration)} nighttime</small></div>`;}
+
+let wx=null,wxIndex=0;const titles=['LOCAL RADAR','DAYLIGHT CLOCK','7-DAY FORECAST','TODAY · PRECIPITATION'];
+function radarMini(){const z=7,n=2**z,lon=PORD_HOME.lon,lat=PORD_HOME.lat*Math.PI/180,x=(lon+180)/360*n,y=(1-Math.log(Math.tan(lat)+1/Math.cos(lat))/Math.PI)/2*n;const el=$('weatherBody'),width=el.clientWidth,height=el.clientHeight;let html='<div class="radarmini">';for(let i=Math.floor(x-width/512);i<=Math.floor(x+width/512);i++)for(let j=Math.floor(y-height/512);j<=Math.floor(y+height/512);j++){let style='left:'+((i-x)*256+width/2)+'px;top:'+((j-y)*256+height/2)+'px';html+=`<img alt="" style="${style};filter:brightness(.75)" src="https://tile.openstreetmap.org/${z}/${i}/${j}.png"><img alt="" style="${style};opacity:.75" src="https://mesonet.agron.iastate.edu/cache/tile.py/1.0.0/nexrad-n0q/${z}/${i}/${j}.png?refresh=${Math.floor(Date.now()/300000)}" onerror="this.style.display='none';this.parentNode.querySelector('small').textContent='Radar unavailable'">`;}el.innerHTML=html+'<span style="position:absolute;left:50%;top:50%;color:#fff;text-shadow:0 0 4px black">● Marysville</span><small>© OpenStreetMap · IEM radar</small></div>';}
+function paintWx(){ $('weatherTitle').textContent='MARYSVILLE · '+titles[wxIndex];$('weatherDots').textContent=titles.map((_,i)=>i===wxIndex?'●':'○').join(' ');if(wxIndex===0){radarMini();return}if(!wx){$('weatherBody').textContent='Weather unavailable · tap to open';return}if(wxIndex===1){solarClock(wx);return}const d=wx.daily;if(wxIndex===2){$('weatherBody').innerHTML='<div class="weekmini">'+d.time.map((t,i)=>`<div>${new Date(t+'T12:00').toLocaleDateString('en-US',{weekday:'short'})}<strong>${pordIcon(d.weather_code[i])}</strong><strong>${Math.round(d.temperature_2m_max[i])}°</strong>${Math.round(d.temperature_2m_min[i])}°</div>`).join('')+'</div>';return} $('weatherBody').innerHTML=`<div class="rainmini"><strong>${d.precipitation_probability_max[0]??'—'}%</strong>Maximum precipitation chance today<br>${pordCondition(wx.current.weather_code)} now · ${Math.round(wx.current.temperature_2m)}°F</div>`;}
+async function loadWx(){try{wx=await pordWeather();if(wxIndex!==0)paintWx()}catch(e){console.warn(e)}}paintWx();loadWx();setInterval(loadWx,300000);setInterval(()=>{wxIndex=(wxIndex+1)%4;paintWx()},8000);setInterval(()=>{if(wxIndex===1&&wx)solarClock(wx)},1000);
+</script><script src="pord-timer-alert.js"></script></body>
 </html>
