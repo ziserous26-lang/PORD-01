@@ -45,9 +45,9 @@
 .event-background{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}.slide.has-event-image{background:#101922}.has-event-image .family-watermark,.has-event-image .birthday-cake{visibility:hidden}.has-event-image .event-shade{position:absolute;inset:0;background:rgba(0,0,0,.48);pointer-events:none}.has-event-image.sports .team-half{opacity:.35}.has-event-image .family-slide{text-shadow:0 2px 8px #000}.live-game .match-time{font-size:clamp(42px,6vw,85px)}.live-game .live-status{font-size:clamp(14px,1.7vw,24px)}
 
 .sports.scheduled-game .team-half{display:none}
-.sports.scheduled-game .team-emblem{width:35%;height:63%;top:7%;overflow:visible}
-.sports.scheduled-game .team-emblem.home{left:2%}.sports.scheduled-game .team-emblem.away{right:2%}
-.sports.scheduled-game .team-emblem img{transform:none;object-fit:contain;filter:drop-shadow(0 5px 12px #0006)}
+.sports.scheduled-game .team-emblem{width:47%;height:76%;top:0%;overflow:visible}
+.sports.scheduled-game .team-emblem.home{left:-4%}.sports.scheduled-game .team-emblem.away{right:-4%}
+.sports.scheduled-game .team-emblem img{transform:scale(1.4);object-fit:contain;filter:drop-shadow(0 5px 12px #0006)}
 .sports.scheduled-game .match-circle{top:42%;width:min(36vw,72vh);height:min(36vw,72vh);padding:2.5%;font-weight:700;font-size:clamp(16px,2.05vw,32px);background:#10232d;border:5px solid white}
 .sports.scheduled-game .match-date{margin-top:6%;color:white;font-size:1.35em}.sports.scheduled-game .match-time{font-size:clamp(40px,6.4vw,100px)}
 .sports.scheduled-game .team-record{position:absolute;top:75%;width:35%;text-align:center;font-size:clamp(28px,5vw,80px);font-weight:800;white-space:nowrap;text-shadow:0 3px 10px #0005}
@@ -55,8 +55,9 @@
 
 /* Live hockey only: bright team artwork and compact game clock. */
 .sports.live-game .team-half{opacity:1;filter:brightness(1.15)}
-.sports.live-game .team-emblem{width:43%;height:57%;top:10%;opacity:.88}
-.sports.live-game .team-emblem.home{left:-.5%}.sports.live-game .team-emblem.away{right:-.5%}
+.sports.live-game .team-emblem{width:47%;height:66%;top:5%;opacity:.88}
+.sports.live-game .team-emblem.home{left:-2%}.sports.live-game .team-emblem.away{right:-2%}
+.sports.live-game .team-emblem img{transform:scale(1.25)}
 .sports.live-game .match-circle{width:min(39vw,65vh);height:min(39vw,65vh);padding:2%;gap:3vh;background:#082b35}
 .sports.live-game .live-score{top:65%;width:35%;font-size:min(17vw,27vh);line-height:1;font-weight:900}
 .sports.live-game .live-score.home{left:3.5%}.sports.live-game .live-score.away{right:3.5%}
