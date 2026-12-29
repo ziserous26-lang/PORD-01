@@ -159,6 +159,7 @@
   </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="pord-sync.js?v=1.3.0"></script>
 
 <script>
   const SUPABASE_URL = "https://xxsxhxuaxhvfhpgodhnk.supabase.co";
@@ -188,7 +189,8 @@ const refreshStatus =
       const { data: authData, error: authError } =
         await client.auth.getUser();
 
-      if (authError || !authData.user) {
+      if (authError) throw authError;
+      if (!authData.user) {
         window.location.href = "index.html";
         return;
       }
@@ -377,5 +379,23 @@ document.getElementById("saveRefreshButton")
 
 
 <script src="pord-timer-alert.js"></script>
+<section id="pordSyncDiagnostics" style="max-width:720px;margin:24px auto;padding:18px;border:1px solid #6c8293;border-radius:12px">
+<h2 style="margin-top:0">Bandwidth diagnostics</h2>
+<p id="pordDiagText">Waiting for this browser’s sync statistics.</p>
+<button type="button" id="pordResume">Retry after Supabase restores access</button>
+<p style="font-size:14px">Only estimated PORD snapshot and photo response payloads for this browser are counted. For your organization-wide billable usage, check Supabase Usage. Calendar and frame photos are downloaded separately and cached.</p>
+</section>
+<script>
+(function(){
+ function update(){
+  if(!window.PordSync)return;
+  var s=PordSync.stats(),pause=PordSync.pauseUntil();
+  document.getElementById('pordResume').disabled=Date.now()>=pause;
+  document.getElementById('pordDiagText').textContent='Today (UTC): '+s.requests+' successful sync/media responses · '+(s.bytes/1048576).toFixed(2)+' MB estimated. Last successful sync: '+(s.lastSync?new Date(s.lastSync).toLocaleString():'not yet')+'. '+(Date.now()<pause?'Automatic requests paused until '+new Date(pause).toLocaleString()+'.':'Daily safety limit: 30 MB estimated.');
+ }
+ document.getElementById('pordResume').onclick=function(){if(window.PordSync&&confirm('Only continue if Supabase has restored your access. This resets the local retry pause, not the Supabase quota.')){PordSync.resumeAfterRestoration();update();alert('Return to the slideshow or reload the frame to retry synchronization.');}};
+ update();setInterval(update,5000);
+})();
+</script>
 </body>
 </html>

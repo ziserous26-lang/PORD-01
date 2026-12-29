@@ -185,6 +185,7 @@
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="pord-sync.js?v=1.3.0"></script>
   <script>
     'use strict';
     const SUPABASE_URL = 'https://xxsxhxuaxhvfhpgodhnk.supabase.co';
@@ -214,7 +215,11 @@
     let projects=[], events=[], projectIndex=0, eventIndex=0;
 
     function renderEvent() {
-      if(!events.length)return;
+      if(!events.length){
+        $('eventPreview').className='feature event';
+        $('eventStatus').textContent='CALENDAR';$('eventName').textContent='No upcoming events';
+        $('eventDate').textContent='';$('eventDetail').textContent='Open calendar →';return;
+      }
       const e=events[eventIndex%events.length];
       $('eventPreview').className='feature event'+(e.kind==='birthday'?' birthday':e.kind==='sports'?' sports':'');
       $('eventStatus').textContent=formatDays(e.date);
@@ -240,27 +245,43 @@
       const hasTime=/T\d\d:\d\d/.test(String(rawDate));
       events.push({title:eventTitle,date:d,kind:eventKind,time:hasTime?d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}):''});
     }
+    let dashboardBusy=false,dashboardSnapshot=null,dashboardUid=null,dashboardRetry=0,dashboardNext=0;
+    const dashTables=['events','birthdays'];
+    function displayDashboard(snapshot){
+      events=[];
+      (snapshot.tables.events||[]).forEach(e=>addEvent(e,'event'));
+      (snapshot.tables.birthdays||[]).forEach(b=>addEvent(b,'birthday'));
+      events.sort((a,b)=>a.date-b.date);eventIndex=0;
+      renderEvent();
+    }
     async function loadDashboard() {
-      if(!client){$('notice').textContent='Connection unavailable. Check your internet connection.';return;}
+      if(dashboardBusy||Date.now()<dashboardNext||document.hidden)return;
+      dashboardBusy=true;
       try {
+        if(!client)throw Error('Connection unavailable');
+        // Restore cached preview data before a network request, only for the saved account.
+        const localUid=PordSync.savedUid('xxsxhxuaxhvfhpgodhnk');
+        if(!dashboardSnapshot&&localUid){
+          dashboardSnapshot=await PordSync.cached(localUid,'dashboard');dashboardUid=localUid;
+          if(dashboardSnapshot)displayDashboard(dashboardSnapshot);
+        }
+        PordSync.guard();
         const {data:{session},error:authError}=await client.auth.getSession();
         if(authError)throw authError;
         if(!session){window.location.replace('index.html');return;}
-        const userId=session.user.id;
-        const [eventResult,birthdayResult]=await Promise.all([
-          client.from('events').select('*').eq('user_id',userId),
-          client.from('birthdays').select('*').eq('user_id',userId)
-        ]);
-        const errors=[eventResult,birthdayResult].filter(x=>x.error).map(x=>x.error.message);
-        if(errors.length)console.warn('Dashboard data:',errors.join('; '));
-
-        events=[];
-        (eventResult.data||[]).forEach(e=>addEvent(e,'event'));
-        (birthdayResult.data||[]).forEach(b=>addEvent(b,'birthday'));
-        events.sort((a,b)=>a.date-b.date);
-        if(events.length)renderEvent();
-        if(errors.length)$('notice').textContent='Some previews could not be loaded. You can still use the navigation buttons.';
-      }catch(error){console.error(error);$('notice').textContent='Could not refresh dashboard previews. Please check your connection.';}
+        const uid=session.user.id;
+        if(uid!==dashboardUid){dashboardSnapshot=null;dashboardUid=uid;events=[];renderEvent();}
+        const result=await PordSync.snapshot(client,uid,'dashboard',dashTables,dashboardSnapshot);
+        dashboardSnapshot=result.snapshot;dashboardRetry=0;dashboardNext=Date.now()+5*60000;
+        if(result.changed||!events.length)displayDashboard(dashboardSnapshot);
+        $('notice').textContent=result.missing.length?'Some previews are not configured.':'';
+      }catch(error){
+        PordSync.noteError(error);dashboardRetry++;
+        dashboardNext=Date.now()+Math.max(Math.min(3600000,60000*2**Math.min(dashboardRetry-1,6)),PordSync.pauseUntil()-Date.now());
+        if(dashboardUid&&PordSync.savedUid('xxsxhxuaxhvfhpgodhnk')!==dashboardUid){dashboardSnapshot=null;events=[];renderEvent();}
+        console.warn(error);
+        $('notice').textContent=dashboardSnapshot?'Using saved previews · last sync '+new Date(dashboardSnapshot.at).toLocaleString():'Could not refresh dashboard previews. Navigation is still available.';
+      }finally{dashboardBusy=false;}
     }
     setHeader();
     loadDashboard();
